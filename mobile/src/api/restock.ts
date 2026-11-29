@@ -3,6 +3,7 @@
 import type {
   ActivityKind,
   ReorderPoint,
+  RestockAlert,
   RestockFilter,
   RestockItem,
   RestockRequest,
@@ -25,6 +26,14 @@ export function recordActivity(productId: number, kind: ActivityKind, storeId?: 
 /** GET /staff/stores/{id}/restock/summary (view_restock): how many are out, low, requested. */
 export function getRestockSummary(storeId: number, options?: CallOptions) {
   return api.get<RestockSummary>(`/staff/stores/${storeId}/restock/summary`, options);
+}
+
+/**
+ * GET /staff/stores/{id}/restock/alerts (view_restock): every low and out product, out first, with
+ * no stats. Checked every 30 seconds for low-stock notifications (hooks/useRestockAlerts.ts).
+ */
+export function getRestockAlerts(storeId: number, options?: CallOptions) {
+  return api.get<RestockAlert[]>(`/staff/stores/${storeId}/restock/alerts`, options);
 }
 
 /** GET /staff/stores/{id}/restock (view_restock): out before low, then by interest. */

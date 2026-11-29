@@ -28,6 +28,7 @@ from app.repositories.audit_log import changed_fields
 from app.schemas.restock import (
     ReorderPointRead,
     ReorderPointUpdate,
+    RestockAlert,
     RestockItem,
     RestockRequestCreate,
     RestockRequestRead,
@@ -75,6 +76,13 @@ def _record(audit: AuditLog, user: StaffUser, action: str, request: RestockReque
 def summary(store: AlertsStore, restock: Restock) -> RestockSummary:
     """How many products are out and low, and how many reorders are open: the app's badge."""
     return restock.summary(store.id)
+
+
+@router.get("/alerts")
+def alerts(store: AlertsStore, restock: Restock) -> list[RestockAlert]:
+    """Every product that's out or low at this store, out first, with no stats. The app checks it
+    every 30 seconds and notifies staff about products that weren't in its last answer."""
+    return restock.alerts(store.id)
 
 
 @router.get("")

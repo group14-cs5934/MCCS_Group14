@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '@/auth';
 import { CartCountProvider } from '@/hooks/useCartCount';
 import { PreferredStoreProvider } from '@/hooks/usePreferredStore';
+import { useRestockAlerts } from '@/hooks/useRestockAlerts';
 import { colors, fontAssets, fonts } from '@/theme';
 
 // Keep the splash screen up until fonts load so text never flashes in the system font.
@@ -83,7 +84,14 @@ function RootNavigator() {
           <Stack.Screen name="sign-up" options={{ title: 'Create account' }} />
         </Stack.Protected>
       </Stack>
+      {signedIn ? <RestockAlerts /> : null}
       <StatusBar style="dark" />
     </>
   );
+}
+
+/** Low-stock notifications for store staff (see useRestockAlerts). Renders nothing. */
+function RestockAlerts() {
+  useRestockAlerts();
+  return null;
 }

@@ -19,6 +19,14 @@ export type RestockSummary = {
   default_reorder_point: number;
 };
 
+/** GET .../restock/alerts: one low or out product, without stats, for low-stock notifications. */
+export type RestockAlert = {
+  product_id: number;
+  name: string;
+  status: 'out' | 'low';
+  quantity: number | null;
+};
+
 /** A request to reorder a product. It closes by itself once the stock is back above its point. */
 export type RestockRequest = {
   id: number;
