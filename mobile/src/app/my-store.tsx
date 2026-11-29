@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -53,7 +53,11 @@ export default function MyStoreScreen() {
 function MyStore() {
   const { isAdmin, can, storeRole, storeId: ownStoreId, refreshRole } = useAuth();
   const [pickedStoreId, setPickedStoreId] = useState<number | null>(null);
-  const [section, setSection] = useState<Section>('stock');
+  // ?section=restock opens on that section, e.g. from a low-stock notification.
+  const { section: wanted } = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(
+    SECTIONS.find((item) => item.key === wanted)?.key ?? 'stock',
+  );
   const [denied, setDenied] = useState(false);
   // Sections the API refused since they signed in (their role changed): hidden until the role
   // has loaded again.

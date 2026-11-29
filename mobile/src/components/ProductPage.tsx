@@ -21,7 +21,6 @@ import ErrorState from '@/components/ErrorState';
 import Loader from '@/components/Loader';
 import OverallReview from '@/components/OverallReview';
 import ProductActions from '@/components/ProductActions';
-import ProductNutrition from '@/components/ProductNutrition';
 import RateProduct from '@/components/RateProduct';
 import ReviewForm from '@/components/ReviewForm';
 import ReviewList from '@/components/ReviewList';
@@ -144,11 +143,10 @@ function ProductNotFound({ actions }: { actions: ErrorAction[] }) {
   );
 }
 
-type Tab = 'reviews' | 'nutrition' | 'stores';
+type Tab = 'reviews' | 'stores';
 
 const TABS: SectionTab<Tab>[] = [
   { key: 'reviews', label: 'Reviews' },
-  { key: 'nutrition', label: 'Nutrition' },
   { key: 'stores', label: 'Stores' },
 ];
 
@@ -307,11 +305,6 @@ function ProductDetails({ product }: { product: Product }) {
                 <ReviewList state={reviews} />
               </View>
             </View>
-            {tab === 'nutrition' ? (
-              <View style={sharedStyles.card}>
-                <ProductNutrition />
-              </View>
-            ) : null}
             {tab === 'stores' ? (
               <View style={sharedStyles.card}>
                 {/* Which stores have it, the shopper's own store first (T079). */}

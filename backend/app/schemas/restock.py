@@ -35,6 +35,16 @@ class RestockSummary(BaseModel):
     default_reorder_point: int
 
 
+class RestockAlert(BaseModel):
+    """A product that's low or out at a store, without stats: what the app checks every 30 seconds
+    to notify staff when something newly runs low."""
+
+    product_id: int
+    name: str
+    status: RestockStatus
+    quantity: int | None = None
+
+
 class RestockStats(BaseModel):
     """How popular a product is at a store and how it has sold."""
 

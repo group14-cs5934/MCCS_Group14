@@ -8,8 +8,10 @@ from psycopg.rows import dict_row
 
 from app.core.database import DbConnection
 from app.core.restock import HISTORY_DAYS, RECENT_DAYS, StockEvent
-from app.schemas.restock import RestockRequestRead, RestockSummary
+from app.schemas.restock import RestockAlert, RestockRequestRead, RestockSummary
 
+# Most products alerts() returns, so one store can't make the app's 30-second check huge.
+MAX_ALERTS = 2000
 # A product needs at least this many views and scans in 30 days to count as popular, so a store
 # with little activity doesn't call everything popular.
 MIN_POPULAR_INTEREST = 5
@@ -117,6 +119,22 @@ class RestockRepository:
             open_requests=open_requests,
             default_reorder_point=default_reorder_point,
         )
+
+    def alerts(self, store_id: int) -> list[RestockAlert]:
+        """Every low and out product at the store (up to MAX_ALERTS), out first, then by name.
+        No stats, so it's cheap enough to run every 30 seconds."""
+        with self._connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                f"""
+                SELECT i.product_id, p.name, i.status, i.quantity
+                FROM ({_STOCK} AND {_NEEDS_RESTOCK}) AS i
+                JOIN products AS p ON p.id = i.product_id
+                ORDER BY i.status = 'out' DESC, lower(p.name), p.id
+                LIMIT %(limit)s
+                """,
+                {"store_id": store_id, "limit": MAX_ALERTS},
+            )
+            return [RestockAlert.model_validate(row) for row in cursor.fetchall()]
 
     def items(
         self,

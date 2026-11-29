@@ -113,6 +113,24 @@ def test_the_badge_counts_whats_out_and_low(client, signed_in, shelf, team) -> N
     assert response.json() == {"out": 1, "low": 1, "open_requests": 0, "default_reorder_point": 5}
 
 
+def test_alerts_list_every_low_and_out_product_without_stats(
+    client, signed_in, shelf, team, connection
+) -> None:
+    quantico = team["Quantico MCX"]
+    cola = add_named_product(connection, "Diet Cola", "012000001321")
+    set_stock(connection, cola, quantico, True, 5)  # at the default reorder point counts as low
+    signed_in.user = MANAGER
+
+    response = client.get(f"/staff/stores/{quantico}/restock/alerts")
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"product_id": shelf["chips"], "name": "Sample Chips", "status": "out", "quantity": 0},
+        {"product_id": shelf["soda"], "name": "Cola 12 oz", "status": "low", "quantity": 3},
+        {"product_id": cola, "name": "Diet Cola", "status": "low", "quantity": 5},
+    ]
+
+
 def test_the_list_puts_out_first_then_the_most_popular(client, signed_in, shelf, team, connection):
     quantico = team["Quantico MCX"]
     cola = add_named_product(connection, "Diet Cola", "012000001321")
