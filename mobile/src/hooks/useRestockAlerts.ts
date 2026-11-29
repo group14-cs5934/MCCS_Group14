@@ -201,7 +201,7 @@ export function useRestockAlerts(): void {
       clearInterval(timer);
       subscription.remove();
     };
-  }, [watching, userId, storeId]);
+  }, [watching, userId, isAdmin, storeId]);
 
   // A tap on one of these notifications, while the app runs or one that opened it. Only the
   // signed-in user's own: on a shared phone, someone else's opens nothing.
