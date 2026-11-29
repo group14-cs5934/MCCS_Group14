@@ -370,7 +370,7 @@ describe('recently scanned', () => {
     await screen.findByText('No ratings yet');
     const saves = () => setItem.mock.calls.filter(([key]) => key === 'recent-products:user-1');
     await waitFor(() => expect(saves()).toHaveLength(1));
-    fireEvent.press(screen.getByRole('tab', { name: 'Nutrition' }));
+    fireEvent.press(screen.getByRole('tab', { name: 'Stores' }));
     fireEvent.press(screen.getByRole('tab', { name: 'Reviews' }));
 
     expect(saves()).toHaveLength(1);
