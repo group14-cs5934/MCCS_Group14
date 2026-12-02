@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth';
+import { WebPhoneFrame } from '@/components/WebPhoneFrame';
 import { CartCountProvider } from '@/hooks/useCartCount';
 import { PreferredStoreProvider } from '@/hooks/usePreferredStore';
 import { useRestockAlerts } from '@/hooks/useRestockAlerts';
@@ -18,7 +19,9 @@ export default function RootLayout() {
     <AuthProvider>
       <PreferredStoreProvider>
         <CartCountProvider>
-          <RootNavigator />
+          <WebPhoneFrame>
+            <RootNavigator />
+          </WebPhoneFrame>
         </CartCountProvider>
       </PreferredStoreProvider>
     </AuthProvider>

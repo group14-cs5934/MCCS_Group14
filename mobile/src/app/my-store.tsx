@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -120,24 +121,34 @@ function MyStore() {
           headerTintColor: colors.textOnHeader,
         }}
       />
+      {/* Kept small so the section below gets most of the screen. */}
       <View style={[sharedStyles.headerBand, styles.band]}>
-        <View style={styles.headerText}>
-          <Text style={styles.storeName}>{storeName}</Text>
-          <Text style={styles.headerCaption}>
-            {`Store tools · ${isAdmin ? 'Admin' : (storeRole?.name ?? 'Staff')}`}
-          </Text>
+        <View style={styles.storeRow}>
+          <View style={styles.storeIcon}>
+            <Ionicons name="storefront" size={sizes.icon} color={colors.textOnPrimary} />
+          </View>
+          <View style={styles.headerText}>
+            <Text style={styles.storeName} numberOfLines={1}>
+              {storeName}
+            </Text>
+            <Text style={styles.headerCaption} numberOfLines={1}>
+              {`Store tools · ${isAdmin ? 'Admin' : (storeRole?.name ?? 'Staff')}`}
+            </Text>
+          </View>
+          {isAdmin ? (
+            <Pressable
+              onPress={() => setPickedStoreId(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Choose another store"
+              hitSlop={spacing.xs}
+              style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+            >
+              <Ionicons name="swap-horizontal" size={sizes.iconSmall} color={colors.textOnHeader} />
+              <Text style={styles.chipText}>Change</Text>
+            </Pressable>
+          ) : null}
         </View>
-        {showRestock ? <RestockStats summary={restockSummary.data} /> : null}
-        {isAdmin ? (
-          <Pressable
-            onPress={() => setPickedStoreId(null)}
-            accessibilityRole="button"
-            accessibilityLabel="Choose another store"
-            style={styles.switchStore}
-          >
-            <Text style={styles.switchStoreText}>Choose another store</Text>
-          </Pressable>
-        ) : null}
+        {showRestock && restockSummary.data ? <RestockStats summary={restockSummary.data} /> : null}
       </View>
 
       {available.length > 1 ? (
@@ -179,20 +190,24 @@ function MyStore() {
   );
 }
 
-/** Out of stock, running low and open reorders at the store, in the header. */
-function RestockStats({ summary: data }: { summary: RestockSummary | null }) {
-  if (!data) return null;
-  const tiles = [
-    { label: 'Out of stock', value: data.out },
-    { label: 'Running low', value: data.low },
-    { label: 'Reorders open', value: data.open_requests },
+/** The store's out of stock, running low and open reorder counts as pills: "2 out", "5 low", "1 reorder". */
+function RestockStats({ summary: data }: { summary: RestockSummary }) {
+  const reorders = `${data.open_requests} ${data.open_requests === 1 ? 'reorder' : 'reorders'}`;
+  const pills = [
+    { text: `${data.out} out`, dot: colors.headerDanger },
+    { text: `${data.low} low`, dot: colors.headerWarning },
+    { text: reorders, dot: colors.headerInfo },
   ];
   return (
-    <View style={styles.tiles}>
-      {tiles.map((tile) => (
-        <View key={tile.label} style={styles.tile}>
-          <Text style={styles.tileValue}>{tile.value}</Text>
-          <Text style={styles.tileLabel}>{tile.label}</Text>
+    <View
+      style={styles.stats}
+      accessible
+      accessibilityLabel={`${data.out} out of stock, ${data.low} running low, ${reorders} open`}
+    >
+      {pills.map((pill) => (
+        <View key={pill.text} style={styles.chip}>
+          <View style={[styles.dot, { backgroundColor: pill.dot }]} />
+          <Text style={styles.chipText}>{pill.text}</Text>
         </View>
       ))}
     </View>
@@ -302,46 +317,58 @@ function stockCountText(count: number, query: string): string {
 
 const styles = StyleSheet.create({
   band: {
-    paddingTop: spacing.md,
+    gap: spacing.md,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.lg,
+  },
+  storeRow: {
+    ...sharedStyles.row,
+    gap: spacing.md,
+  },
+  storeIcon: {
+    width: sizes.touch,
+    height: sizes.touch,
+    borderRadius: radius.md,
+    backgroundColor: colors.action,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerText: {
+    flex: 1,
     gap: spacing.xxs,
   },
   storeName: {
-    ...textStyles.heading,
+    ...textStyles.subheading,
     color: colors.textOnHeader,
   },
   headerCaption: {
     ...textStyles.caption,
     color: colors.textOnHeaderMuted,
   },
-  tiles: {
-    flexDirection: 'row',
+  stats: {
+    ...sharedStyles.row,
     gap: spacing.sm,
   },
-  tile: {
-    flex: 1,
-    gap: spacing.xxs,
-    padding: spacing.md,
-    borderRadius: radius.lg,
+  // Rounded pill on the navy band: the admin's Change button and each count.
+  chip: {
+    ...sharedStyles.row,
+    height: sizes.avatar,
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
     backgroundColor: colors.headerChip,
   },
-  tileValue: {
-    ...textStyles.heading,
-    color: colors.textOnHeader,
-  },
-  tileLabel: {
+  chipText: {
     ...textStyles.caption,
-    color: colors.textOnHeaderMuted,
-  },
-  switchStore: {
-    alignSelf: 'flex-start',
-    minHeight: sizes.touch,
-    justifyContent: 'center',
-  },
-  switchStoreText: {
-    ...textStyles.label,
     color: colors.textOnHeader,
+  },
+  dot: {
+    width: sizes.dot,
+    height: sizes.dot,
+    borderRadius: radius.pill,
+  },
+  pressed: {
+    opacity: 0.7,
   },
   caption: {
     ...textStyles.caption,
