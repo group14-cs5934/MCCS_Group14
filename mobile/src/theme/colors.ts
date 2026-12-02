@@ -30,6 +30,10 @@ export const colors = {
   textOnHeader: '#FFFFFF',
   textOnHeaderMuted: '#A9B6C4',
   headerChip: 'rgba(255, 255, 255, 0.12)', // store chip and pills on the header
+  // Status dots on header pills (My store counts): brighter, so they show on navy
+  headerDanger: '#F87171',
+  headerWarning: '#FBBF24',
+  headerInfo: '#93C5FD',
   avatar: '#FDBA74', // initials circle
 
   // Status: text color, and the soft background for pills and banners
@@ -47,6 +51,11 @@ export const colors = {
   // Lines and overlays
   border: '#E3E8EE',
   overlay: 'rgba(11, 27, 43, 0.6)', // camera scanner overlay
+
+  // Web only: the page around the phone-sized frame on a wide browser, and the frame's bezel
+  // (WebPhoneFrame)
+  webBackdrop: '#0B1B2B',
+  phoneBezel: '#000000',
 } as const;
 
 export type ColorName = keyof typeof colors;

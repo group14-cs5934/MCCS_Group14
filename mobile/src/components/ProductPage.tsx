@@ -193,10 +193,12 @@ function ProductDetails({ product }: { product: Product }) {
 
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const imageFailed = !!product.image_url && failedImageUrl === product.image_url;
+  const insets = useSafeAreaInsets();
 
   const brand = product.brand?.name;
   const category = product.category?.name;
   const subtitle = [category, product.size].filter(Boolean).join(' · ');
+  const photoTop = insets.top + spacing.lg;
   return (
     <View style={styles.page}>
       <ScrollView
@@ -207,8 +209,8 @@ function ProductDetails({ product }: { product: Product }) {
         onScroll={onScroll}
         scrollEventThrottle={100}
       >
-        {/* Product photo */}
-        <View style={styles.photo}>
+        {/* Product photo, starting level with the back and close buttons */}
+        <View style={[styles.photo, { paddingTop: photoTop, height: PHOTO_HEIGHT + photoTop }]}>
           {product.image_url && !imageFailed ? (
             <Image
               source={{ uri: product.image_url }}

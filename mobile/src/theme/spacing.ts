@@ -36,6 +36,14 @@ export const sizes = {
   mascotLying: 112, // width of lying-down Chesty on empty states
   icon: 20,
   iconLarge: 24,
+  iconSmall: 16, // inside header chips
+  dot: 8, // status dot on a pill
+  // Web only (WebPhoneFrame): browsers wider than the breakpoint show the app in a phone frame
+  phoneFrameWidth: 430,
+  phoneFrameHeight: 932,
+  phoneFrameBreakpoint: 600,
+  phoneBezel: 12, // black outline around the frame
+  phoneFrameRadius: 48, // outer corner of the bezel
 } as const;
 
 export const shadows = {

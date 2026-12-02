@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import { getMe } from '@/api/me';
 import type { Product } from '@/types/product';
@@ -363,25 +363,30 @@ describe('the restock badge', () => {
 });
 
 describe('the My store header', () => {
-  it('shows the store, the role and out, low and open reorder tiles', async () => {
+  it('shows the store, the role and the out, low and open reorder counts', async () => {
     signedInAs('staff', QUANTICO, VIEWER);
     renderRouter('src/app', { initialUrl: '/my-store' });
+    const { out, low, open_requests: open } = summary();
 
     expect(await screen.findByText('Quantico MCX')).toBeOnTheScreen();
     expect(screen.getByText('Store tools · Looker')).toBeOnTheScreen();
-    expect(await screen.findByText('Running low')).toBeOnTheScreen();
-    expect(screen.getByText('Reorders open')).toBeOnTheScreen();
-    expect(screen.getAllByText('Out of stock').length).toBeGreaterThan(0);
+    expect(await screen.findByText(`${out} out`)).toBeOnTheScreen();
+    expect(screen.getByText(`${low} low`)).toBeOnTheScreen();
+    expect(screen.getByText(`${open} ${open === 1 ? 'reorder' : 'reorders'}`)).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText(
+        `${out} out of stock, ${low} running low, ${open} ${open === 1 ? 'reorder' : 'reorders'} open`,
+      ),
+    ).toBeOnTheScreen();
   });
 
-  it('has no tiles, and asks for no summary, for a role without view_restock', async () => {
+  it('has no counts, and asks for no summary, for a role without view_restock', async () => {
     signedInAs('staff', QUANTICO, WORKER);
     renderRouter('src/app', { initialUrl: '/my-store' });
 
     expect(await screen.findByText('Store tools · Worker')).toBeOnTheScreen();
     await act(async () => jest.advanceTimersByTime(1000));
-    expect(screen.queryByText('Running low')).not.toBeOnTheScreen();
-    expect(screen.queryByText('Reorders open')).not.toBeOnTheScreen();
+    expect(screen.queryByText(/^\d+ low$/)).not.toBeOnTheScreen();
     expect(sent(/\/restock/)).toHaveLength(0);
   });
 });
@@ -406,8 +411,8 @@ describe('the Restock section', () => {
     await open();
 
     expect(screen.getByText('12 oz')).toBeOnTheScreen();
-    // Status pills (the header tile has the same words as the Out of stock pill).
-    expect(screen.getAllByText('Out of stock')).toHaveLength(2);
+    // Status pills
+    expect(screen.getByText('Out of stock')).toBeOnTheScreen();
     expect(screen.getByText('Low · 3 left')).toBeOnTheScreen();
     expect(screen.getByText('Popular')).toBeOnTheScreen();
     expect(
@@ -494,14 +499,11 @@ describe('the Restock section', () => {
       ).toBeOnTheScreen();
     });
 
-    it('updates the Reorders open tile after a reorder request', async () => {
+    it('updates the header reorder count after a reorder request', async () => {
       await open();
-      // The number in the same tile as the "Reorders open" label.
-      const openCount = () => {
-        let node = screen.getByText('Reorders open').parent!;
-        while (within(node).queryAllByText(/^\d+$/).length === 0) node = node.parent!;
-        return within(node).getByText(/^\d+$/).props.children;
-      };
+      // The number on the header's reorder pill, e.g. "1 reorder".
+      const openCount = () =>
+        Number(screen.getByText(/^\d+ reorders?$/).props.children.match(/^\d+/)[0]);
       expect(openCount()).toBe(1);
 
       await act(async () =>
