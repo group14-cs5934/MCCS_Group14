@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { CameraView, type BarcodeScanningResult } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, textStyles } from '@/theme';
 import { PRODUCT_BARCODE_TYPES, readProductBarcode } from '@/utils/barcode';
@@ -17,6 +17,13 @@ export const SCAN_HOLD_MS = 500;
  * camera reads a barcode in view several times a second, but can miss a few frames.
  */
 export const SCAN_GAP_MS = 300;
+
+/**
+ * SCAN_GAP_MS in a browser. There expo-camera reads a frame only 300 ms after the last read
+ * finished, and decoding it takes longer still (iPhones decode in JavaScript), so reads are
+ * always further apart than SCAN_GAP_MS and the wait would start over on every read.
+ */
+export const WEB_SCAN_GAP_MS = 1500;
 
 type Props = {
   /**
@@ -44,7 +51,8 @@ export default function BarcodeScanner({ onScanned }: Props) {
     }
     const now = Date.now();
     const held = current.current;
-    if (held?.barcode !== barcode || now - held.lastRead > SCAN_GAP_MS) {
+    const gapMs = Platform.OS === 'web' ? WEB_SCAN_GAP_MS : SCAN_GAP_MS;
+    if (held?.barcode !== barcode || now - held.lastRead > gapMs) {
       // A different barcode, or the same one back after leaving the view: start waiting again.
       current.current = { barcode, since: now, lastRead: now };
       return;

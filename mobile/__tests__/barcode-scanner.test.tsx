@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { Platform } from 'react-native';
 
-import { SCAN_GAP_MS, SCAN_HOLD_MS } from '@/components/BarcodeScanner';
+import { SCAN_GAP_MS, SCAN_HOLD_MS, WEB_SCAN_GAP_MS } from '@/components/BarcodeScanner';
 
 // T029 acceptance: when I point the camera at a supported barcode, it is detected. When the
 // barcode is blurry or partial, nothing is submitted until a full read succeeds.
@@ -183,6 +184,43 @@ describe('barcode scanner', () => {
     cameraHolds('ean13', SAMPLE_EAN);
 
     expect(screen).toHavePathname(`/product/barcode/${SAMPLE_EAN}`);
+  });
+
+  describe('in a browser', () => {
+    // A browser reads a frame 300 ms after the last read finished, plus however long decoding
+    // takes, so reads arrive further apart than SCAN_GAP_MS.
+    const BROWSER_READ_MS = 450;
+    const inBrowser = () => jest.replaceProperty(Platform, 'OS', 'web');
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it('opens a barcode the browser reads only every few hundred ms', async () => {
+      openScan();
+      await screen.findByTestId('scanner-camera');
+      inBrowser();
+
+      cameraReads('upc_a', SAMPLE_UPC);
+      for (let waited = 0; waited < SCAN_HOLD_MS; waited += BROWSER_READ_MS) {
+        tick(BROWSER_READ_MS);
+        cameraReads('upc_a', SAMPLE_UPC);
+      }
+
+      expect(screen).toHavePathname(`/product/barcode/${SAMPLE_UPC}`);
+    });
+
+    it('still starts waiting again when the barcode leaves the view', async () => {
+      openScan();
+      await screen.findByTestId('scanner-camera');
+      inBrowser();
+
+      cameraReads('upc_a', SAMPLE_UPC);
+      tick(WEB_SCAN_GAP_MS + 1); // no reads for a while: it left the view
+      cameraReads('upc_a', SAMPLE_UPC);
+      tick(BROWSER_READ_MS);
+      cameraReads('upc_a', SAMPLE_UPC);
+
+      expect(screen).toHavePathname('/scan');
+    });
   });
 
   it('turns the flashlight on and off', async () => {
